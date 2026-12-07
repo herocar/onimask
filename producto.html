@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Producto · ONIMASK Streetwear</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="producto">
+
+<div class="wrap pdp" id="pdp"></div>
+
+<section class="sec light">
+  <div class="wrap">
+    <div class="sec-top"><div><span class="kicker">Completa tu look</span><h2 class="h">También te puede gustar</h2></div></div>
+    <div class="grid" id="related"></div>
+  </div>
+</section>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  const id = new URLSearchParams(location.search).get('id');
+  const p = byId(id) || PRODUCTOS[0];
+  const catName = CATEGORIAS[p.cat].nombre;
+  document.title = p.nombre + ' · ONIMASK Streetwear';
+  let talla = null, corte = p.cortes[0] || '', qty = 1;
+  if (p.tallas.length === 1) talla = p.tallas[0];
+
+  const isJean = p.cat === 'jeans';
+  const tabla = isJean
+    ? `<table class="size-table"><tr><th>Talla</th><th>Cintura (cm)</th><th>Cadera (cm)</th></tr>
+       <tr><td>28</td><td>71</td><td>92</td></tr><tr><td>30</td><td>76</td><td>97</td></tr><tr><td>32</td><td>81</td><td>102</td></tr>
+       <tr><td>34</td><td>86</td><td>107</td></tr><tr><td>36</td><td>91</td><td>112</td></tr><tr><td>38</td><td>96</td><td>117</td></tr></table>`
+    : `<table class="size-table"><tr><th>Talla</th><th>Pecho (cm)</th><th>Largo (cm)</th></tr>
+       <tr><td>XXS</td><td>84</td><td>64</td></tr><tr><td>XS</td><td>90</td><td>66</td></tr><tr><td>S</td><td>96</td><td>68</td></tr>
+       <tr><td>M</td><td>102</td><td>70</td></tr><tr><td>L</td><td>108</td><td>72</td></tr><tr><td>XL</td><td>114</td><td>74</td></tr><tr><td>XXL</td><td>120</td><td>76</td></tr></table>`;
+
+  $('#pdp').innerHTML = `
+    <div class="gallery">
+      <div class="thumbs">${p.imgs.map((src,i)=>`<button class="${i?'':'on'}" data-i="${i}"><img src="${src}" alt=""></button>`).join('')}</div>
+      <div class="main-img" id="main"><img src="${p.imgs[0]}" alt="${p.nombre}"></div>
+    </div>
+    <div class="pinfo">
+      <div class="crumbs"><a href="index.html">Inicio</a> / <a href="tienda.html?cat=${p.cat}">${catName}</a> / ${p.nombre}</div>
+      ${p.tag ? `<span class="kicker red">${p.tag}</span>` : ''}
+      <h1 class="h">${p.nombre}</h1>
+      <div class="pr">${precio(p.precio)}</div>
+      <div class="note">Color: ${p.color}</div>
+      <p class="desc">${p.desc}</p>
+
+      ${p.cortes.length ? `<div class="opt"><div class="opt-lbl">Corte <span id="corteLbl">${corte}</span></div>
+        <div class="chips" id="cortes">${p.cortes.map((c,i)=>`<button class="chip ${i?'':'on'}" data-corte="${c}">${c}</button>`).join('')}</div></div>` : ''}
+
+      <div class="opt"><div class="opt-lbl">Talla ${p.tallas.length>1 ? '<button id="guide">Guía de tallas</button>' : ''}</div>
+        <div class="chips" id="tallas">${p.tallas.map(t=>`<button class="chip ${t===talla?'on':''}" data-talla="${t}">${t}</button>`).join('')}</div></div>
+
+      <div class="qty-row">
+        <div class="qty"><button id="minus" aria-label="Menos">−</button><input id="qty" value="1" readonly aria-label="Cantidad"><button id="plus" aria-label="Más">+</button></div>
+        <button class="btn btn-red" id="add">Agregar al carrito</button>
+      </div>
+      <button class="btn btn-wa full" id="buyWA">${ICON.wa} Comprar por WhatsApp</button>
+
+      <div class="acc">
+        <details open><summary>Detalles</summary><div class="body"><ul>${p.det.map(d=>`<li>${d}</li>`).join('')}</ul></div></details>
+        ${p.tallas.length>1 ? `<details id="guideBox"><summary>Guía de tallas</summary><div class="body">${tabla}<p style="margin-top:10px;font-size:13px">Medidas referenciales. Si tienes dudas, escríbenos y te ayudamos a elegir.</p></div></details>` : ''}
+        <details><summary>Envíos y retiro</summary><div class="body">Retira tu pedido en cualquiera de nuestros 3 locales en Quito o pide envío. Te confirmamos costo y tiempo de entrega por WhatsApp.</div></details>
+        <details><summary>Arma tu combo</summary><div class="body">Esta prenda también entra en nuestros combos desde $40. <a href="promociones.html" style="text-decoration:underline">Ver promociones</a>.</div></details>
+      </div>
+    </div>`;
+
+  /* Galería */
+  const main = $('#main');
+  $$('.thumbs button').forEach(b => b.onclick = () => {
+    $$('.thumbs button').forEach(x=>x.classList.toggle('on', x===b));
+    main.querySelector('img').src = p.imgs[b.dataset.i];
+  });
+  main.onclick = () => main.classList.toggle('zoom');
+  main.onmousemove = e => {
+    const r = main.getBoundingClientRect();
+    main.querySelector('img').style.transformOrigin = `${(e.clientX-r.left)/r.width*100}% ${(e.clientY-r.top)/r.height*100}%`;
+  };
+  main.onmouseleave = () => main.classList.remove('zoom');
+
+  /* Opciones */
+  $$('#cortes .chip').forEach(b => b.onclick = () => { corte = b.dataset.corte; $('#corteLbl').textContent = corte; $$('#cortes .chip').forEach(x=>x.classList.toggle('on', x===b)); });
+  $$('#tallas .chip').forEach(b => b.onclick = () => { talla = b.dataset.talla; $$('#tallas .chip').forEach(x=>x.classList.toggle('on', x===b)); });
+  $('#minus').onclick = () => { qty = Math.max(1, qty-1); $('#qty').value = qty; };
+  $('#plus').onclick = () => { qty++; $('#qty').value = qty; };
+  if ($('#guide')) $('#guide').onclick = () => { $('#guideBox').open = true; $('#guideBox').scrollIntoView({behavior:'smooth', block:'center'}); };
+
+  function needSize(){ if (!talla){ toast('Elige una talla primero'); $('#tallas').scrollIntoView({behavior:'smooth', block:'center'}); return true; } }
+  $('#add').onclick = () => { if (needSize()) return; addToCart(p.id, talla, corte, qty); };
+  $('#buyWA').onclick = () => { if (needSize()) return;
+    openWA(`Hola ONIMASK, quiero comprar:\n• ${qty} x ${p.nombre} (${p.color}) · Talla ${talla}${corte?' · '+corte:''} · ${precio(p.precio*qty)}`); };
+
+  /* Relacionados */
+  const rel = PRODUCTOS.filter(x => x.id !== p.id && x.cat === p.cat).slice(0,2)
+    .concat(PRODUCTOS.filter(x => x.cat !== p.cat && x.tag).slice(0,4)).slice(0,4);
+  $('#related').innerHTML = rel.map(card).join('');
+</script>
+</body>
+</html>

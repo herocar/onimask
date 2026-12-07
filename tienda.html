@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Tienda · ONIMASK Streetwear</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="tienda">
+
+<section class="page-head">
+  <div class="wrap">
+    <div class="crumbs"><a href="index.html">Inicio</a> / <span id="crumb">Tienda</span></div>
+    <h1 class="h" id="title">Tienda</h1>
+    <p>Camisetas, jeans, pantalones, chompas y accesorios. Toca cualquier prenda para ver su descripción, cortes y tallas.</p>
+  </div>
+</section>
+
+<div class="wrap shop">
+  <aside class="filters">
+    <h4>Categorías</h4>
+    <ul id="catList"></ul>
+  </aside>
+  <div>
+    <div class="cat-pills" id="pills"></div>
+    <div class="toolbar">
+      <span class="count" id="count"></span>
+      <select class="select" id="sort" aria-label="Ordenar">
+        <option value="dest">Destacados</option>
+        <option value="az">Nombre A–Z</option>
+      </select>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  let cat = CATEGORIAS[params.get('cat')] ? params.get('cat') : 'todos';
+  let pr = 'all';
+
+  function drawFilters(){
+    const all = [['todos','Todo', PRODUCTOS.length], ...Object.entries(CATEGORIAS).map(([k,c]) => [k, c.nombre, PRODUCTOS.filter(p=>p.cat===k).length])];
+    $('#catList').innerHTML = all.map(([k,n,c]) => `<li><button data-c="${k}" class="${k===cat?'on':''}">${n}<span>${c}</span></button></li>`).join('');
+    $('#pills').innerHTML = all.map(([k,n]) => `<button data-c="${k}" class="${k===cat?'on':''}">${n}</button>`).join('');
+    const name = cat==='todos' ? 'Tienda' : CATEGORIAS[cat].nombre;
+    $('#title').textContent = name; $('#crumb').textContent = name;
+    document.title = name + ' · ONIMASK Streetwear';
+  }
+  function draw(){
+    let list = PRODUCTOS.filter(p => cat==='todos' || p.cat===cat);
+    if (pr !== 'all'){ const [a,b] = pr.split('-').map(Number); list = list.filter(p => p.precio >= a && p.precio <= b); }
+    const s = $('#sort').value;
+    if (s==='asc') list.sort((a,b)=>a.precio-b.precio);
+    if (s==='desc') list.sort((a,b)=>b.precio-a.precio);
+    if (s==='az') list.sort((a,b)=>a.nombre.localeCompare(b.nombre));
+    $('#count').textContent = list.length + (list.length===1 ? ' producto' : ' productos');
+    $('#grid').innerHTML = list.length ? list.map(card).join('') : '<p style="color:var(--muted)">No hay productos con estos filtros.</p>';
+  }
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-c]');
+    if (c){ cat = c.dataset.c; history.replaceState(null,'', cat==='todos' ? 'tienda.html' : 'tienda.html?cat='+cat); drawFilters(); draw(); }
+    const p = e.target.closest('[data-p]');
+    if (p){ pr = p.dataset.p; $$('#priceList button').forEach(b=>b.classList.toggle('on', b===p)); draw(); }
+  });
+  $('#sort').onchange = draw;
+  drawFilters(); draw();
+</script>
+</body>
+</html>

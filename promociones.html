@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Promociones y combos · ONIMASK Streetwear</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="promos">
+
+<section class="promo-hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker" style="color:rgba(255,255,255,.8)">Promociones</span>
+      <h1 class="h">Estrena más<br>por menos</h1>
+      <p>Arma tu combo con camisetas, jeans, chompas, gorras y medias. Eliges el corte, el color y la talla.</p>
+      <div class="opts"><span>$40</span><span>$50</span><span>$55</span><span>$100</span><span>$105</span></div>
+    </div>
+    <img src="img/promos/promo-12.jpg" alt="Combos desde $40">
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-top">
+      <div><span class="kicker">Combos</span><h2 class="h">Elige tu combo</h2></div>
+      <p style="color:var(--muted);max-width:420px">Toca un combo para ver todas sus fotos. Pídelo por WhatsApp y te confirmamos tallas y colores disponibles.</p>
+    </div>
+    <div class="promos" id="promos"></div>
+  </div>
+</section>
+
+<section class="sec light">
+  <div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:40px;align-items:center">
+    <div>
+      <span class="kicker">Nuestras camisetas</span>
+      <h2 class="h" style="font-size:clamp(40px,5vw,64px);margin:10px 0 18px">Algodón importado</h2>
+      <p style="color:#55534f;font-size:16px;margin-bottom:20px">Todas las camisetas de los combos son de 100% algodón importado de fibra larga, tela de 195 g, en corte regular, oversize o boxyfit. Colores: negro, gris oscuro, gris, crema, café y blanco.</p>
+      <a href="tienda.html?cat=camisetas" class="btn btn-dark">Ver camisetas</a>
+    </div>
+    <img src="img/promos/promo-02.jpg" alt="Camisetas 100% algodón importado" style="max-width:460px;width:100%;justify-self:center">
+  </div>
+</section>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <button class="modal-close" id="mClose" aria-label="Cerrar">✕</button>
+    <div class="gal"><img id="mImg" src="" alt=""><div class="nav-arrows"><button id="mPrev" aria-label="Anterior">‹</button><button id="mNext" aria-label="Siguiente">›</button></div></div>
+    <div class="ct" id="mCt"></div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  const waTxt = pr => `Hola ONIMASK, quiero el combo "${pr.titulo}" de ${precio(pr.precio)}:\n${pr.incluye.map(i=>'• '+i).join('\n')}\n\nMis tallas y colores son: `;
+  $('#promos').innerHTML = PROMOS.map(pr => `
+    <article class="promo">
+      <div class="ph" data-open="${pr.id}"><img src="${pr.imgs[0]}" alt="${pr.titulo}" loading="lazy">${pr.imgs.length>1?`<span class="more">${pr.imgs.length} fotos</span>`:''}</div>
+      <div class="bd">
+        <div class="row"><h3>${pr.titulo}</h3><span class="big">${precio(pr.precio)}</span></div>
+        <ul>${pr.incluye.map(i=>`<li>${i}</li>`).join('')}</ul>
+        <p class="nt">${pr.nota}</p>
+        <div class="btns">
+          <button class="btn btn-line" data-open="${pr.id}">Ver detalle</button>
+          <button class="btn btn-red" data-pedir="${pr.id}">Pedir combo</button>
+        </div>
+      </div>
+    </article>`).join('');
+
+  let cur, idx = 0;
+  function show(){ $('#mImg').src = cur.imgs[idx]; $('.nav-arrows').style.display = cur.imgs.length>1 ? '' : 'none'; }
+  function openPromo(id){
+    cur = PROMOS.find(x=>x.id===id); idx = 0;
+    $('#mCt').innerHTML = `<span class="kicker red">Combo</span>
+      <h3 class="h" style="font-size:46px">${cur.titulo}</h3>
+      <div style="font-family:var(--head);font-size:52px;color:var(--red);line-height:1">${precio(cur.precio)}</div>
+      <p style="font-weight:600;margin-top:8px">Incluye:</p>
+      <ul style="list-style:none;display:grid;gap:8px;color:#cfcdc8">${cur.incluye.map(i=>`<li>+ ${i}</li>`).join('')}</ul>
+      <p style="color:var(--muted);font-size:14px">${cur.nota}</p>
+      <p style="color:var(--muted);font-size:14px">Cuéntanos por WhatsApp tus tallas y colores y te confirmamos disponibilidad. Retiro en local o envío.</p>
+      <button class="btn btn-wa full" data-pedir="${cur.id}" style="margin-top:auto">${ICON.wa} Pedir este combo</button>`;
+    show(); $('#modal').classList.add('open'); document.body.style.overflow='hidden';
+  }
+  function closeModal(){ $('#modal').classList.remove('open'); document.body.style.overflow=''; }
+  document.addEventListener('click', e => {
+    const o = e.target.closest('[data-open]'); if (o) openPromo(o.dataset.open);
+    const p = e.target.closest('[data-pedir]'); if (p) openWA(waTxt(PROMOS.find(x=>x.id===p.dataset.pedir)));
+  });
+  $('#mClose').onclick = closeModal;
+  $('#modal').onclick = e => { if (e.target.id==='modal') closeModal(); };
+  $('#mPrev').onclick = () => { idx = (idx-1+cur.imgs.length)%cur.imgs.length; show(); };
+  $('#mNext').onclick = () => { idx = (idx+1)%cur.imgs.length; show(); };
+  addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+</script>
+</body>
+</html>
